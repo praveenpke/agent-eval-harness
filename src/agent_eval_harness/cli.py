@@ -42,6 +42,11 @@ def run(
     runs_dir: Path = typer.Option(
         Path(DEFAULT_RUNS_DIR), "--runs-dir", help="Directory for run artifacts."
     ),
+    judge: str = typer.Option(
+        "auto", "--judge",
+        help="Judge backend: auto (Claude when ANTHROPIC_API_KEY is set, else "
+        "heuristic), anthropic, heuristic, or none.",
+    ),
     max_cases: int = typer.Option(0, "--max-cases", help="Limit cases (0 = all)."),
     tag: list[str] = typer.Option(
         [], "--tag", help="Only run cases with at least one of these tags."
@@ -60,6 +65,12 @@ def run(
     graph = resolve_target(target)
     scorers: list = default_rule_scorers() + [LatencyScorer(), StepCountScorer()]
     judge_name = "none"
+    if judge != "none":
+        from agent_eval_harness.scorers.judge import get_judge
+
+        judge_impl = get_judge(judge)
+        judge_name = judge_impl.name
+        scorers += judge_impl.scorers()
 
     typer.echo(f"target : {target}")
     typer.echo(f"dataset: {dataset}  ({len(cases)} cases)")
@@ -102,6 +113,55 @@ def run(
         typer.echo(f"  {name:<28} avg {avg:.3f}")
     typer.echo(f"\nrun artifact: {path}")
     if agg.passed_cases < agg.total_cases:
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def gate(
+    baseline: Path = typer.Option(
+        ..., "--baseline", "-b", help="Committed baseline run artifact (JSON)."
+    ),
+    run_path: Path = typer.Option(
+        None, "--run", "-r",
+        help="Candidate run artifact. Defaults to the latest run in --runs-dir.",
+    ),
+    runs_dir: Path = typer.Option(Path(DEFAULT_RUNS_DIR), "--runs-dir"),
+    tolerance: float = typer.Option(
+        0.0, "--tolerance", help="Allowed pass-rate drop before failing (0.0-1.0)."
+    ),
+) -> None:
+    """Compare the latest run against a baseline; exit non-zero on regression."""
+    from agent_eval_harness.artifacts import latest_run_path, load_run
+    from agent_eval_harness.gate import compare_runs
+
+    if run_path is None:
+        run_path = latest_run_path(runs_dir)
+        if run_path is None:
+            typer.secho(f"no runs found in {runs_dir}", fg=typer.colors.RED)
+            raise typer.Exit(code=2)
+
+    baseline_run = load_run(baseline)
+    candidate_run = load_run(run_path)
+    result = compare_runs(baseline_run, candidate_run, tolerance=tolerance)
+
+    typer.echo(
+        f"baseline : {baseline}  (pass rate {baseline_run.aggregates.pass_rate:.0%})"
+    )
+    typer.echo(
+        f"candidate: {run_path}  (pass rate {candidate_run.aggregates.pass_rate:.0%})"
+    )
+    typer.echo("")
+    for regression in result.regressions:
+        typer.secho(f"  REGRESSION  {regression}", fg=typer.colors.RED)
+    for improvement in result.improvements:
+        typer.secho(f"  improvement {improvement}", fg=typer.colors.GREEN)
+    for warning in result.warnings:
+        typer.secho(f"  warning     {warning}", fg=typer.colors.YELLOW)
+    typer.echo("")
+    if result.passed:
+        typer.secho("GATE PASSED", fg=typer.colors.GREEN, bold=True)
+    else:
+        typer.secho("GATE FAILED", fg=typer.colors.RED, bold=True)
         raise typer.Exit(code=1)
 
 

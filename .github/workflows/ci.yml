@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    name: tests + eval gate (keyless heuristic judge)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Run tests
+        run: uv run pytest
+
+      - name: Run eval on demo agent (heuristic judge, no API key)
+        run: >
+          uv run eval-harness run
+          --target examples.demo_agent.agent:build_graph
+          --dataset examples/demo_agent/golden_dataset.yaml
+          --judge heuristic
+
+      - name: Regression gate vs committed baseline
+        run: uv run eval-harness gate --baseline baselines/demo_baseline.json
