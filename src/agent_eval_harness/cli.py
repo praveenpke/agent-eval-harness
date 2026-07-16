@@ -166,6 +166,30 @@ def gate(
 
 
 @app.command()
+def report(
+    run_path: Path = typer.Option(
+        None, "--run", "-r",
+        help="Run artifact to render. Defaults to the latest run in --runs-dir.",
+    ),
+    runs_dir: Path = typer.Option(Path(DEFAULT_RUNS_DIR), "--runs-dir"),
+    output: Path = typer.Option(Path("eval_report.html"), "--output", "-o"),
+) -> None:
+    """Export a self-contained static HTML report for a run."""
+    from agent_eval_harness.artifacts import latest_run_path, load_run
+    from agent_eval_harness.report import render_report
+
+    if run_path is None:
+        run_path = latest_run_path(runs_dir)
+        if run_path is None:
+            typer.secho(f"no runs found in {runs_dir}", fg=typer.colors.RED)
+            raise typer.Exit(code=2)
+
+    artifact = load_run(run_path)
+    output.write_text(render_report(artifact), encoding="utf-8")
+    typer.echo(f"report for {artifact.run_id} written to {output}")
+
+
+@app.command()
 def serve(
     runs_dir: Path = typer.Option(
         Path(DEFAULT_RUNS_DIR), "--runs-dir", help="Directory containing run artifacts."
