@@ -1,0 +1,153 @@
+:root {
+  --bg: #0e1116;
+  --panel: #161b24;
+  --panel-2: #1c2230;
+  --border: #29303d;
+  --text: #dbe2ee;
+  --muted: #8b94a7;
+  --green: #3fca7b;
+  --red: #ef5f72;
+  --yellow: #e5b454;
+  --blue: #5b9dff;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.topbar {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  padding: 14px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+.topbar h1 { font-size: 16px; margin: 0; letter-spacing: 0.3px; }
+.topbar h1 a { color: var(--text); }
+.topbar nav { display: flex; gap: 16px; }
+.topbar nav a { color: var(--muted); font-size: 13px; }
+.topbar nav a.active, .topbar nav a:hover { color: var(--text); text-decoration: none; }
+
+.page { max-width: 1200px; margin: 0 auto; padding: 24px 28px 64px; }
+.page h2 { font-size: 18px; margin: 8px 0 16px; }
+.page h3 { font-size: 14px; margin: 24px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+.error-box {
+  background: #2a1620; border: 1px solid var(--red); color: var(--red);
+  padding: 12px 16px; border-radius: 8px; margin: 16px 0;
+}
+
+/* badges */
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.4px;
+}
+.badge.pass { background: rgba(63, 202, 123, 0.14); color: var(--green); }
+.badge.fail { background: rgba(239, 95, 114, 0.14); color: var(--red); }
+.badge.neutral { background: rgba(139, 148, 167, 0.15); color: var(--muted); }
+.badge.warn { background: rgba(229, 180, 84, 0.14); color: var(--yellow); }
+.tag {
+  display: inline-block; padding: 1px 8px; margin-right: 6px; border-radius: 4px;
+  background: var(--panel-2); border: 1px solid var(--border);
+  color: var(--muted); font-size: 11.5px; font-family: var(--mono);
+}
+
+/* cards */
+.cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px 18px; min-width: 150px;
+}
+.card .label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+.card .value { font-size: 22px; font-weight: 650; margin-top: 4px; }
+.card .value.pass { color: var(--green); }
+.card .value.fail { color: var(--red); }
+
+/* tables */
+table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 10px; overflow: hidden; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--border); }
+th { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; background: var(--panel-2); }
+tr:last-child td { border-bottom: none; }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover td { background: var(--panel-2); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 12.5px; }
+
+/* filters */
+.filters { display: flex; gap: 10px; margin: 14px 0; flex-wrap: wrap; align-items: center; }
+select, .filters input {
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 6px; padding: 6px 10px; font-size: 13px;
+}
+
+/* scorer bars */
+.scorebar { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.scorebar .name { width: 220px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.scorebar .track { flex: 1; height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+.scorebar .fill { height: 100%; border-radius: 4px; background: var(--blue); }
+.scorebar .fill.good { background: var(--green); }
+.scorebar .fill.bad { background: var(--red); }
+.scorebar .val { width: 48px; text-align: right; font-family: var(--mono); font-size: 12px; }
+
+/* trajectory viewer */
+.step {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  margin: 10px 0; overflow: hidden;
+}
+.step-head {
+  display: flex; gap: 14px; align-items: baseline; padding: 9px 14px;
+  background: var(--panel-2); border-bottom: 1px solid var(--border);
+}
+.step-head .node { font-family: var(--mono); font-weight: 650; color: var(--blue); }
+.step-body { padding: 8px 14px 12px; }
+.msg { margin: 8px 0; }
+.msg .role {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
+  margin-bottom: 3px;
+}
+.msg .role.user { color: var(--yellow); }
+.msg .role.assistant { color: var(--green); }
+.msg .role.tool { color: var(--blue); }
+.msg pre {
+  margin: 0; padding: 8px 12px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 6px; white-space: pre-wrap; word-break: break-word;
+  font-family: var(--mono); font-size: 12.5px;
+}
+.toolcall {
+  margin: 8px 0; padding: 8px 12px; background: var(--bg);
+  border: 1px solid var(--border); border-left: 3px solid var(--blue); border-radius: 6px;
+  font-family: var(--mono); font-size: 12.5px;
+}
+.toolcall .fn { color: var(--blue); font-weight: 650; }
+.toolcall .result { color: var(--muted); margin-top: 4px; white-space: pre-wrap; }
+.toolcall .err { color: var(--red); margin-top: 4px; }
+
+/* verdicts */
+.verdict {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 14px; margin: 8px 0;
+}
+.verdict .head { display: flex; gap: 12px; align-items: baseline; }
+.verdict .scorer { font-family: var(--mono); font-weight: 650; }
+.verdict .reasoning { color: var(--muted); margin-top: 4px; font-size: 13px; }
+
+/* deltas */
+.delta-pos { color: var(--green); font-family: var(--mono); }
+.delta-neg { color: var(--red); font-family: var(--mono); }
+
+.list-plain { margin: 6px 0; padding-left: 20px; }
+.list-plain li { margin: 3px 0; }
+
+.compare-pickers { display: flex; gap: 14px; align-items: end; flex-wrap: wrap; margin: 14px 0; }
+.compare-pickers label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }

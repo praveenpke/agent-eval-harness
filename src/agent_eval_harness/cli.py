@@ -165,5 +165,22 @@ def gate(
         raise typer.Exit(code=1)
 
 
+@app.command()
+def serve(
+    runs_dir: Path = typer.Option(
+        Path(DEFAULT_RUNS_DIR), "--runs-dir", help="Directory containing run artifacts."
+    ),
+    host: str = typer.Option("127.0.0.1", "--host"),
+    port: int = typer.Option(8000, "--port"),
+) -> None:
+    """Serve the results API + dashboard at http://HOST:PORT."""
+    import uvicorn
+
+    from agent_eval_harness.server import create_app
+
+    typer.echo(f"serving runs from {runs_dir} at http://{host}:{port}")
+    uvicorn.run(create_app(runs_dir=runs_dir), host=host, port=port)
+
+
 if __name__ == "__main__":
     app()
