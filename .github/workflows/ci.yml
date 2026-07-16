@@ -32,3 +32,23 @@ jobs:
 
       - name: Regression gate vs committed baseline
         run: uv run eval-harness gate --baseline baselines/demo_baseline.json
+
+  web:
+    name: dashboard build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: web
+
+      - name: Type-check and build dashboard
+        run: npm run build
+        working-directory: web

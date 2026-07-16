@@ -20,3 +20,6 @@ web/dist/
 # OS / editor
 .DS_Store
 Thumbs.db
+
+# TS build cache
+web/tsconfig.tsbuildinfo
